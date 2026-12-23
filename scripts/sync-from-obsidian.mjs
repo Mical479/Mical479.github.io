@@ -13,6 +13,12 @@ const DEFAULT_RULES_PATH = path.join(__dirname, "desensitize-rules.json");
 
 const SKIP_NOTE_DIRS = new Set([".obsidian", ".git", "node_modules", "assets"]);
 const SKIP_ASSET_DIRS = new Set([".obsidian", ".git", "node_modules"]);
+const MANIFEST_REL_PATH = path.join("scripts", "sync-manifest.json");
+const UNSUPPORTED_EMBED_EXTENSIONS = new Set([
+  ".excalidraw",
+  ".canvas",
+  ".pdf",
+]);
 const IMAGE_EXTENSIONS = new Set([
   ".png",
   ".jpg",
@@ -23,6 +29,86 @@ const IMAGE_EXTENSIONS = new Set([
   ".avif",
   ".bmp",
 ]);
+
+function toPosixPath(inputPath) {
+  return String(inputPath).split(path.sep).join("/");
+}
+
+function isPathStrictlyInside(targetPath, rootDir) {
+  const resolvedRoot = path.resolve(rootDir);
+  const resolvedTarget = path.resolve(targetPath);
+  const rel = path.relative(resolvedRoot, resolvedTarget);
+  return rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel);
+}
+
+function assertSafeTargetPath(targetPath, rootDir, label) {
+  if (!isPathStrictlyInside(targetPath, rootDir)) {
+    throw new Error(
+      `Unsafe ${label} path outside allowed directory: ${targetPath}`
+    );
+  }
+}
+
+export function loadManifest(manifestPath) {
+  if (!fs.existsSync(manifestPath)) {
+    return { version: 1, posts: {} };
+  }
+  const raw = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  const posts =
+    raw && typeof raw === "object" && raw.posts && typeof raw.posts === "object"
+      ? raw.posts
+      : {};
+  return {
+    version: typeof raw?.version === "number" ? raw.version : 1,
+    posts,
+  };
+}
+
+function saveManifest(manifestPath, postsMap) {
+  const sortedPosts = {};
+  for (const slug of Object.keys(postsMap).sort()) {
+    sortedPosts[slug] = postsMap[slug];
+  }
+  fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
+  fs.writeFileSync(
+    manifestPath,
+    `${JSON.stringify({ version: 1, posts: sortedPosts }, null, 2)}\n`,
+    "utf8"
+  );
+}
+
+function buildManifestEntry(candidate, blogDir) {
+  return {
+    sourceFile: toPosixPath(candidate.relFile),
+    postFile: toPosixPath(path.relative(blogDir, candidate.targetPostPath)),
+    assetDir: toPosixPath(path.relative(blogDir, candidate.targetAssetDir)),
+    assets: candidate.assets.map(a => a.targetFilename).sort(),
+  };
+}
+
+function collectFilesRecursive(dirPath) {
+  const files = [];
+  if (!fs.existsSync(dirPath)) return files;
+  const entries = fs.readdirSync(dirPath, { withFileTypes: true });
+  for (const entry of entries) {
+    const full = path.join(dirPath, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...collectFilesRecursive(full));
+    } else if (entry.isFile()) {
+      files.push(full);
+    }
+  }
+  return files.sort();
+}
+
+function removeEmptyDirIfInside(dirPath, allowedRoot) {
+  if (!isPathStrictlyInside(dirPath, allowedRoot)) return;
+  if (!fs.existsSync(dirPath)) return;
+  if (!fs.statSync(dirPath).isDirectory()) return;
+  if (fs.readdirSync(dirPath).length === 0) {
+    fs.rmdirSync(dirPath);
+  }
+}
 
 function expandHome(inputPath) {
   if (!inputPath) return inputPath;
@@ -41,6 +127,7 @@ export function parseArgs(argv) {
     rulesPath: DEFAULT_RULES_PATH,
     apply: false,
     dryRun: true,
+    prune: true,
     help: false,
   };
 
@@ -54,6 +141,8 @@ export function parseArgs(argv) {
     } else if (arg === "--dry-run") {
       options.apply = false;
       options.dryRun = true;
+    } else if (arg === "--no-prune") {
+      options.prune = false;
     } else if (arg === "--vault") {
       const val = argv[++i];
       if (!val) throw new Error("Missing value for --vault");
@@ -454,6 +543,15 @@ function isImagePath(target) {
   return IMAGE_EXTENSIONS.has(path.extname(clean).toLowerCase());
 }
 
+function getUnsupportedEmbedExtension(target) {
+  const clean = target.split("#")[0].split("?")[0].trim().toLowerCase();
+  if (clean.endsWith(".excalidraw.md")) {
+    return ".excalidraw";
+  }
+  const ext = path.extname(clean);
+  return UNSUPPORTED_EMBED_EXTENSIONS.has(ext) ? ext : null;
+}
+
 function transformLineOutsideInlineCode(line, transformText) {
   let result = "";
   let buffer = "";
@@ -562,6 +660,17 @@ function transformMarkdownBody({
         const pipeIdx = inner.indexOf("|");
         const rawTarget = (pipeIdx === -1 ? inner : inner.slice(0, pipeIdx)).trim();
         const rawAlias = pipeIdx === -1 ? "" : inner.slice(pipeIdx + 1).trim();
+
+        const unsupportedExt = getUnsupportedEmbedExtension(rawTarget);
+        if (unsupportedExt) {
+          errors.push({
+            file: relFile,
+            line: lineNo,
+            ruleId: "unsupported-embed",
+            snippet: `Unsupported Obsidian embed (${unsupportedExt}): ${rawTarget}. Export to PNG/SVG before publishing.`,
+          });
+          return full;
+        }
 
         if (!isImagePath(rawTarget)) {
           return full;
@@ -941,23 +1050,126 @@ export function runSync(options) {
     });
   }
 
-  // Fail-closed: if ANY candidate produced an error, write ZERO files.
+  // Fail-closed: if ANY candidate produced an error, write ZERO files and prune ZERO files.
   if (errors.length > 0) {
     return {
       ok: false,
       mode: options.apply ? "apply" : "dry-run",
       writtenPosts: [],
       writtenAssets: [],
+      stalePosts: [],
+      staleAssets: [],
+      prunedPosts: [],
+      prunedAssets: [],
       candidates,
       skipped,
       errors,
     };
   }
 
+  const shouldPrune = !options.file && options.prune !== false;
+  const manifestPath = path.join(options.blogDir, MANIFEST_REL_PATH);
+  const postsRoot = path.resolve(options.blogDir, "src", "content", "posts");
+  const assetsRoot = path.resolve(options.blogDir, "public", "images", "posts");
+  const manifest = loadManifest(manifestPath);
+
+  const stalePosts = [];
+  const staleAssets = [];
+
+  if (shouldPrune) {
+    const candidateBySlug = new Map(candidates.map(c => [c.slug, c]));
+    const manifestSlugs = Object.keys(manifest.posts).sort();
+
+    for (const slug of manifestSlugs) {
+      const entry = manifest.posts[slug] || {};
+      const postFile =
+        typeof entry.postFile === "string" && entry.postFile.trim()
+          ? entry.postFile.trim()
+          : `src/content/posts/${slug}.md`;
+      const assetDir =
+        typeof entry.assetDir === "string" && entry.assetDir.trim()
+          ? entry.assetDir.trim()
+          : `public/images/posts/${slug}`;
+      const entryAssets = Array.isArray(entry.assets)
+        ? entry.assets.filter(a => typeof a === "string" && a.trim() !== "")
+        : [];
+
+      if (!candidateBySlug.has(slug)) {
+        stalePosts.push({
+          slug,
+          sourceFile:
+            typeof entry.sourceFile === "string" ? entry.sourceFile : "",
+          postFile,
+          assetDir,
+          assets: entryAssets,
+        });
+      } else {
+        const candidate = candidateBySlug.get(slug);
+        const newAssetNames = new Set(
+          candidate.assets.map(a => a.targetFilename)
+        );
+        const resolvedAssetDir = path.resolve(options.blogDir, assetDir);
+        const knownAssets = new Set(entryAssets);
+
+        if (
+          isPathStrictlyInside(resolvedAssetDir, assetsRoot) &&
+          fs.existsSync(resolvedAssetDir) &&
+          fs.statSync(resolvedAssetDir).isDirectory()
+        ) {
+          for (const dirent of fs.readdirSync(resolvedAssetDir, {
+            withFileTypes: true,
+          })) {
+            if (dirent.isFile()) {
+              knownAssets.add(dirent.name);
+            }
+          }
+        }
+
+        for (const filename of Array.from(knownAssets).sort()) {
+          if (!newAssetNames.has(filename)) {
+            const resolvedAssetPath = path.resolve(resolvedAssetDir, filename);
+            assertSafeTargetPath(resolvedAssetPath, assetsRoot, "stale asset");
+            staleAssets.push({
+              slug,
+              filename,
+              assetPath: toPosixPath(
+                path.relative(options.blogDir, resolvedAssetPath)
+              ),
+            });
+          }
+        }
+      }
+    }
+  }
+
   const writtenPosts = [];
   const writtenAssets = [];
+  const prunedPosts = [];
+  const prunedAssets = [];
 
   if (options.apply) {
+    if (shouldPrune) {
+      for (const stale of stalePosts) {
+        assertSafeTargetPath(
+          path.resolve(options.blogDir, stale.postFile),
+          postsRoot,
+          "managed post"
+        );
+        assertSafeTargetPath(
+          path.resolve(options.blogDir, stale.assetDir),
+          assetsRoot,
+          "managed asset directory"
+        );
+      }
+      for (const staleAsset of staleAssets) {
+        assertSafeTargetPath(
+          path.resolve(options.blogDir, staleAsset.assetPath),
+          assetsRoot,
+          "stale asset"
+        );
+      }
+    }
+
     for (const candidate of candidates) {
       fs.mkdirSync(path.dirname(candidate.targetPostPath), { recursive: true });
       fs.writeFileSync(candidate.targetPostPath, candidate.finalMarkdown, "utf8");
@@ -975,6 +1187,68 @@ export function runSync(options) {
         }
       }
     }
+
+    if (shouldPrune) {
+      for (const stale of stalePosts) {
+        const resolvedPostPath = path.resolve(options.blogDir, stale.postFile);
+        if (
+          fs.existsSync(resolvedPostPath) &&
+          fs.statSync(resolvedPostPath).isFile()
+        ) {
+          fs.unlinkSync(resolvedPostPath);
+          prunedPosts.push(resolvedPostPath);
+          removeEmptyDirIfInside(path.dirname(resolvedPostPath), postsRoot);
+        }
+
+        const resolvedAssetDir = path.resolve(options.blogDir, stale.assetDir);
+        if (
+          fs.existsSync(resolvedAssetDir) &&
+          fs.statSync(resolvedAssetDir).isDirectory()
+        ) {
+          const removedFiles = collectFilesRecursive(resolvedAssetDir);
+          fs.rmSync(resolvedAssetDir, { recursive: true, force: true });
+          prunedAssets.push(...removedFiles);
+        }
+      }
+
+      const touchedAssetDirs = new Set();
+      for (const staleAsset of staleAssets) {
+        const resolvedAssetPath = path.resolve(
+          options.blogDir,
+          staleAsset.assetPath
+        );
+        if (
+          fs.existsSync(resolvedAssetPath) &&
+          fs.statSync(resolvedAssetPath).isFile()
+        ) {
+          fs.unlinkSync(resolvedAssetPath);
+          prunedAssets.push(resolvedAssetPath);
+        }
+        touchedAssetDirs.add(path.dirname(resolvedAssetPath));
+      }
+
+      for (const dirPath of touchedAssetDirs) {
+        removeEmptyDirIfInside(dirPath, assetsRoot);
+      }
+
+      const nextPosts = {};
+      for (const candidate of candidates) {
+        nextPosts[candidate.slug] = buildManifestEntry(
+          candidate,
+          options.blogDir
+        );
+      }
+      saveManifest(manifestPath, nextPosts);
+    } else if (candidates.length > 0) {
+      const nextPosts = { ...manifest.posts };
+      for (const candidate of candidates) {
+        nextPosts[candidate.slug] = buildManifestEntry(
+          candidate,
+          options.blogDir
+        );
+      }
+      saveManifest(manifestPath, nextPosts);
+    }
   }
 
   return {
@@ -982,6 +1256,10 @@ export function runSync(options) {
     mode: options.apply ? "apply" : "dry-run",
     writtenPosts,
     writtenAssets,
+    stalePosts,
+    staleAssets,
+    prunedPosts,
+    prunedAssets,
     candidates,
     skipped,
     errors: [],
@@ -994,8 +1272,9 @@ function printUsage() {
 Options:
   --dry-run           Preview sync and run desensitization gate without writing files (default)
   --apply             Write validated posts and image assets into the blog repository
+  --no-prune          Disable automatic pruning of unpublished managed posts and stale assets
   --vault <dir>       Obsidian vault directory (default: ~/Documents/my_knowledge)
-  --file <path>       Process a single Markdown note
+  --file <path>       Process a single Markdown note (pruning is always disabled)
   --blog-dir <dir>    Target Astro blog directory (default: repository root)
   --rules <path>      Desensitization rules JSON (default: scripts/desensitize-rules.json)
   -h, --help          Show this help message
@@ -1026,7 +1305,7 @@ function main() {
 
   if (!result.ok) {
     console.error(
-      `[BLOCKED] Desensitization/validation failed with ${result.errors.length} issue(s). Zero files were written.`
+      `[BLOCKED] Desensitization/validation failed with ${result.errors.length} issue(s). Zero files were written or pruned.`
     );
     for (const err of result.errors) {
       console.error(`  - ${err.file}:${err.line} [${err.ruleId}] ${err.snippet}`);
@@ -1039,10 +1318,42 @@ function main() {
     `[${modeLabel}] Passed validation: ${result.candidates.length} post(s) matched (blog: true), ${result.skipped.length} note(s) skipped.`
   );
   for (const post of result.candidates) {
-    const relTarget = path.relative(options.blogDir, post.targetPostPath);
+    const relTarget = toPosixPath(
+      path.relative(options.blogDir, post.targetPostPath)
+    );
     console.log(
       `  - ${post.relFile} -> ${relTarget} (${post.assets.length} image asset(s))`
     );
+  }
+
+  if (result.mode === "dry-run") {
+    if (result.stalePosts.length > 0 || result.staleAssets.length > 0) {
+      console.log(
+        `[DRY-RUN] Planned prune: ${result.stalePosts.length} post(s), ${result.staleAssets.length} stale asset(s).`
+      );
+      for (const stale of result.stalePosts) {
+        console.log(
+          `  - prune post: ${stale.postFile} (asset dir: ${stale.assetDir})`
+        );
+      }
+      for (const staleAsset of result.staleAssets) {
+        console.log(`  - prune stale asset: ${staleAsset.assetPath}`);
+      }
+    }
+  } else {
+    console.log(
+      `[APPLY] Written: ${result.writtenPosts.length} post(s), ${result.writtenAssets.length} asset(s). Pruned: ${result.prunedPosts.length} post(s), ${result.prunedAssets.length} asset(s).`
+    );
+    for (const prunedPost of result.prunedPosts) {
+      console.log(
+        `  - pruned post: ${toPosixPath(path.relative(options.blogDir, prunedPost))}`
+      );
+    }
+    for (const prunedAsset of result.prunedAssets) {
+      console.log(
+        `  - pruned asset: ${toPosixPath(path.relative(options.blogDir, prunedAsset))}`
+      );
+    }
   }
 }
 

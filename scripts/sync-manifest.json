@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "posts": {
+    "anthropic-mythos-project-glasswing-dangerous-model-security-2026-04-08": {
+      "sourceFile": "04-内容创作/AI热点新闻/2026-04-08-08-Anthropic造出太危险的模型.md",
+      "postFile": "src/content/posts/anthropic-mythos-project-glasswing-dangerous-model-security-2026-04-08.md",
+      "assetDir": "public/images/posts/anthropic-mythos-project-glasswing-dangerous-model-security-2026-04-08",
+      "assets": ["cover.png"]
+    }
+  }
+}
