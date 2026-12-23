@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "description": "Fail-closed desensitization rules for syncing Obsidian notes to the public AstroPaper blog.",
+  "secretRules": [
+    {
+      "id": "secret-github-oauth",
+      "description": "GitHub OAuth token (gho_*)",
+      "pattern": "\\bgho_[A-Za-z0-9_]+",
+      "flags": "g"
+    },
+    {
+      "id": "secret-github-pat",
+      "description": "GitHub personal access token (ghp_*)",
+      "pattern": "\\bghp_[A-Za-z0-9_]+",
+      "flags": "g"
+    },
+    {
+      "id": "secret-github-fine-grained-pat",
+      "description": "GitHub fine-grained personal access token (github_pat_*)",
+      "pattern": "\\bgithub_pat_[A-Za-z0-9_]+",
+      "flags": "g"
+    },
+    {
+      "id": "secret-api-key-sk",
+      "description": "API secret key (sk-*)",
+      "pattern": "\\bsk-[A-Za-z0-9_-]{16,}",
+      "flags": "g"
+    },
+    {
+      "id": "secret-slack-token",
+      "description": "Slack token (xox*-*)",
+      "pattern": "\\bxox[a-z]-[A-Za-z0-9-]+",
+      "flags": "g"
+    },
+    {
+      "id": "secret-aws-access-key",
+      "description": "AWS Access Key ID (AKIA*)",
+      "pattern": "\\bAKIA[0-9A-Z]{16}\\b",
+      "flags": "g"
+    },
+    {
+      "id": "secret-private-key-block",
+      "description": "PEM private key header",
+      "pattern": "-----BEGIN [A-Z ]*PRIVATE KEY-----",
+      "flags": "g"
+    },
+    {
+      "id": "secret-jwt",
+      "description": "JSON Web Token (eyJ*)",
+      "pattern": "\\beyJ[A-Za-z0-9_-]+\\.eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\b",
+      "flags": "g"
+    },
+    {
+      "id": "secret-bearer-token",
+      "description": "HTTP Bearer token",
+      "pattern": "\\bBearer\\s+[A-Za-z0-9._-]{16,}",
+      "flags": "gi"
+    },
+    {
+      "id": "secret-credential-assignment",
+      "description": "Inline credential assignment (password/passwd/api_key/apikey/secret)",
+      "pattern": "\\b(?:password|passwd|api_key|apikey|secret)\\s*[:=]\\s*['\"]?[^\\s'\"]{4,}",
+      "flags": "gi"
+    }
+  ],
+  "workAndPiiRules": [
+    {
+      "id": "pii-work-email-domain",
+      "description": "Work email domains (@ttcadvisory.com, @xiaohongshu.com)",
+      "pattern": "@(?:ttcadvisory|xiaohongshu)\\.com\\b",
+      "flags": "gi"
+    },
+    {
+      "id": "pii-local-home-path",
+      "description": "Local macOS/Linux user home directory path",
+      "pattern": "/(?:Users|home)/[A-Za-z0-9._-]+",
+      "flags": "g"
+    },
+    {
+      "id": "net-internal-ip",
+      "description": "Internal/private IPv4 address (10/8, 172.16-31/12, 192.168/16, 120.48/16)",
+      "pattern": "\\b(?:10\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)|172\\.(?:1[6-9]|2\\d|3[01])\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)|192\\.168\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)|120\\.48\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d))\\b",
+      "flags": "g"
+    },
+    {
+      "id": "work-internal-terms",
+      "description": "Internal project, company, or tooling names",
+      "pattern": "\\b(?:openmai|ttcadvisory|mai-agent|yssh|ysql)\\b",
+      "flags": "gi"
+    }
+  ]
+}
