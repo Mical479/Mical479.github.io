@@ -1,11 +1,32 @@
 {
   "version": 1,
   "posts": {
-    "anthropic-mythos-project-glasswing-dangerous-model-security-2026-04-08": {
-      "sourceFile": "04-内容创作/AI热点新闻/2026-04-08-08-Anthropic造出太危险的模型.md",
-      "postFile": "src/content/posts/anthropic-mythos-project-glasswing-dangerous-model-security-2026-04-08.md",
-      "assetDir": "public/images/posts/anthropic-mythos-project-glasswing-dangerous-model-security-2026-04-08",
-      "assets": ["cover.png"]
+    "claude-code-context-compaction": {
+      "sourceFile": "02-源码与架构/claude-code/09-context-compaction.md",
+      "postFile": "src/content/posts/claude-code-context-compaction.md",
+      "assetDir": "public/images/posts/claude-code-context-compaction",
+      "assets": []
+    },
+    "hnsw-graph-index": {
+      "sourceFile": "02-源码与架构/vector-database-indexes/02-hnsw-graph-index.md",
+      "postFile": "src/content/posts/hnsw-graph-index.md",
+      "assetDir": "public/images/posts/hnsw-graph-index",
+      "assets": []
+    },
+    "mcp-protocol-deep-dive": {
+      "sourceFile": "02-源码与架构/mcp-protocol/MCP协议详解：Host、Client、Server与JSON-RPC运行机制.md",
+      "postFile": "src/content/posts/mcp-protocol-deep-dive.md",
+      "assetDir": "public/images/posts/mcp-protocol-deep-dive",
+      "assets": []
+    },
+    "mem0-architecture": {
+      "sourceFile": "02-源码与架构/mem0/01-mem0-architecture.md",
+      "postFile": "src/content/posts/mem0-architecture.md",
+      "assetDir": "public/images/posts/mem0-architecture",
+      "assets": [
+        "ch01-architecture-overview.png",
+        "ch01-runtime-map.png"
+      ]
     }
   }
 }
