@@ -1,13 +1,14 @@
 ---
 title: "Claude Code 的上下文压缩"
 pubDatetime: 2026-04-28T00:00:00+08:00
+modDatetime: 2026-04-28T00:00:00+08:00
 description: "从 autoCompact、compactConversation、压缩提示词和微压缩入口拆解 Claude Code 如何在长任务里判断压缩时机、生成结构化摘要，并把必要工作现场接回下一轮。"
 tags:
-  - "Claude Code"
+  - "claude-code"
   - "上下文压缩"
-  - "Context"
+  - "context-engineering"
   - "长任务"
-  - "源码与架构"
+  - "source-code"
 featured: true
 ---
 

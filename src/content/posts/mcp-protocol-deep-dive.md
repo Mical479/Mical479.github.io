@@ -1,15 +1,15 @@
 ---
 title: "MCP协议详解：Host、Client、Server与JSON-RPC运行机制"
 pubDatetime: 2026-04-27T00:00:00+08:00
+modDatetime: 2026-04-27T00:00:00+08:00
 description: "从工程实现视角拆解 MCP 的 Host-Client-Server 边界、生命周期、JSON-RPC 传输、能力协商与安全隔离机制。"
 tags:
-  - "AI"
-  - "MCP"
-  - "Agent"
-  - "LLM"
+  - "ai"
+  - "mcp"
+  - "agent"
+  - "llm"
   - "协议设计"
   - "JSON-RPC"
-  - "源码与架构"
 ---
 
 > **定位**：本文面向想真正实现或排查 MCP 的工程读者，重点解释 MCP Host、MCP Client、MCP Server 的职责边界，以及协议层对生命周期、消息格式、传输、能力协商和安全边界的具体规定。
@@ -29,7 +29,7 @@ MCP 的直觉入口通常是 Tools：模型想查数据库、读文件、调 API
 - Server 需要模型能力时，能不能反向请求 LLM？
 - 协议升级时，双方怎样知道哪些能力可以用？
 
-![MCP Host Client Server 架构](https://oss.suyang.site/obsidian/2026-04-27/mcp-protocol-deep-dive/01-mcp-host-client-server-architecture.png)
+![MCP Host Client Server 架构](/images/posts/mcp-protocol-deep-dive/01-mcp-host-client-server-architecture.webp)
 
 这张图可以先建立一个判断：MCP Server 不是直接挂在模型上的插件，而是挂在 Host 管控下的协议端点。模型通常不会直接和 Server 讲话；Host 负责协调模型、用户权限、上下文聚合和多个 Client 的生命周期。
 
@@ -37,7 +37,7 @@ MCP 的直觉入口通常是 Tools：模型想查数据库、读文件、调 API
 
 如果只从日常使用看，最容易记住的是 Tools，因为它最像“模型调用函数”。但按协议演进看，MCP 从初始规范开始就不是单一工具协议。2024-11-05 版本已经把 Server Features 分成 Tools、Resources、Prompts，也已经有 Client Features 里的 Roots 与 Sampling；2025-06-18 才新增 Elicitation，让 Server 可以在交互中请求用户补充结构化信息。
 
-![MCP 能力演进时间图](https://oss.suyang.site/obsidian/2026-04-27/mcp-protocol-deep-dive/05-mcp-capability-evolution-timeline.png)
+![MCP 能力演进时间图](/images/posts/mcp-protocol-deep-dive/05-mcp-capability-evolution-timeline.webp)
 
 这张时间图里有一个容易忽略的事实：Tools、Resources、Prompts 是 Server 提供给 Client 的能力；Roots、Sampling、Elicitation 是 Client 提供给 Server 的能力。两边方向不同，安全含义也不同。
 
@@ -69,7 +69,7 @@ MCP 的六种核心能力可以按“动作、上下文、模板、边界、模�
 
 举个 IDE 场景：代码库 Server 可以通过 Roots 知道当前项目目录，通过 Resources 暴露源文件和依赖图，通过 Prompts 提供“解释模块”“生成测试计划”模板，通过 Tools 执行“运行测试”“搜索符号”，在需要模型辅助判断时用 Sampling 请求 Host 侧 LLM，在缺少目标分支、测试范围或确认信息时用 Elicitation 向用户补充结构化输入。这就是 MCP 作为协议组合拳的价值。
 
-![ReAct Agent 中 Roots Sampling Elicitation 的 MCP 流程](https://oss.suyang.site/obsidian/2026-04-27/mcp-protocol-deep-dive/06-mcp-roots-sampling-elicitation-flow.png)
+![ReAct Agent 中 Roots Sampling Elicitation 的 MCP 流程](/images/posts/mcp-protocol-deep-dive/06-mcp-roots-sampling-elicitation-flow.webp)
 
 注意这张图里的入口顺序：用户首次请求进入的是 Host 和 ReAct Agent，LLM 先做一次“Thought”，判断是否需要上下文、动作或用户补充信息。只有当 Agent 需要外部能力时，才进入 MCP Client 到 MCP Server 的协议通道；Roots、Sampling、Elicitation 都是在这个受控通道里被 Host 管理的能力，而不是用户请求的第一跳。
 
@@ -123,7 +123,7 @@ Server 也可以请求 Client 能力，例如通过 `sampling/createMessage` 请
 
 MCP 的生命周期分三段：Initialization、Operation、Shutdown。这个顺序不是建议，而是协议互通的基础。
 
-![MCP 生命周期](https://oss.suyang.site/obsidian/2026-04-27/mcp-protocol-deep-dive/02-mcp-lifecycle.png)
+![MCP 生命周期](/images/posts/mcp-protocol-deep-dive/02-mcp-lifecycle.webp)
 
 初始化阶段必须由 Client 发起 `initialize` 请求。请求里包含 `protocolVersion`、Client capabilities 和 `clientInfo`。Server 返回自己支持的 `protocolVersion`、Server capabilities、`serverInfo`，以及可选的 `instructions`。
 
@@ -144,7 +144,7 @@ MCP 的生命周期分三段：Initialization、Operation、Shutdown。这个顺
 
 MCP 消息使用 JSON-RPC 2.0 编码，并要求 UTF-8。协议消息分为 request、response、notification 三类。
 
-![MCP JSON-RPC 消息结构](https://oss.suyang.site/obsidian/2026-04-27/mcp-protocol-deep-dive/03-mcp-json-rpc-anatomy.png)
+![MCP JSON-RPC 消息结构](/images/posts/mcp-protocol-deep-dive/03-mcp-json-rpc-anatomy.webp)
 
 Request 必须包含 `jsonrpc`、`id`、`method`，可选 `params`。`id` 必须是字符串或数字，不能为 `null`，同一会话内请求方不应重复使用 request id。
 
@@ -234,7 +234,7 @@ Prompts 让 Server 暴露可复用提示模板。它的定位不是替代用户�
 
 能力协商后的运行面可以看成两半：Server 给 Client 提供 Tools/Resources/Prompts；Client 给 Server 提供 Roots/Sampling/Elicitation。
 
-![MCP 能力地图](https://oss.suyang.site/obsidian/2026-04-27/mcp-protocol-deep-dive/04-mcp-capability-map.png)
+![MCP 能力地图](/images/posts/mcp-protocol-deep-dive/04-mcp-capability-map.webp)
 
 `roots/list` 允许 Server 请求 Host 暴露的文件系统 root。当前规范里 root URI 必须是 `file://` URI。它不是“Server 随便扫本机文件”，而是 Host 告诉 Server：哪些目录属于当前工作边界。
 

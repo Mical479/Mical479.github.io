@@ -2,30 +2,61 @@
   "version": 1,
   "posts": {
     "claude-code-context-compaction": {
-      "sourceFile": "02-源码与架构/claude-code/09-context-compaction.md",
+      "sourceFile": "03-codebases/claude-code/09-context-compaction.md",
       "postFile": "src/content/posts/claude-code-context-compaction.md",
       "assetDir": "public/images/posts/claude-code-context-compaction",
       "assets": []
     },
+    "electron-asar-prepack-and-windows-nsis-uac-engineering": {
+      "sourceFile": "02-topics/ai-engineering/2026-12-24-Electron-ASAR预打包与Windows无损更新工程实践.md",
+      "postFile": "src/content/posts/electron-asar-prepack-and-windows-nsis-uac-engineering.md",
+      "assetDir": "public/images/posts/electron-asar-prepack-and-windows-nsis-uac-engineering",
+      "assets": [
+        "electron-asar-windows-update-arch.webp"
+      ]
+    },
     "hnsw-graph-index": {
-      "sourceFile": "02-源码与架构/vector-database-indexes/02-hnsw-graph-index.md",
+      "sourceFile": "02-topics/rag-and-retrieval/vector-database-indexes/02-hnsw-graph-index.md",
       "postFile": "src/content/posts/hnsw-graph-index.md",
       "assetDir": "public/images/posts/hnsw-graph-index",
       "assets": []
     },
     "mcp-protocol-deep-dive": {
-      "sourceFile": "02-源码与架构/mcp-protocol/MCP协议详解：Host、Client、Server与JSON-RPC运行机制.md",
+      "sourceFile": "02-topics/tools-and-protocols/MCP协议详解：Host、Client、Server与JSON-RPC运行机制.md",
       "postFile": "src/content/posts/mcp-protocol-deep-dive.md",
       "assetDir": "public/images/posts/mcp-protocol-deep-dive",
-      "assets": []
+      "assets": [
+        "01-mcp-host-client-server-architecture.webp",
+        "02-mcp-lifecycle.webp",
+        "03-mcp-json-rpc-anatomy.webp",
+        "04-mcp-capability-map.webp",
+        "05-mcp-capability-evolution-timeline.webp",
+        "06-mcp-roots-sampling-elicitation-flow.webp"
+      ]
     },
     "mem0-architecture": {
-      "sourceFile": "02-源码与架构/mem0/01-mem0-architecture.md",
+      "sourceFile": "03-codebases/mem0/01-mem0-architecture.md",
       "postFile": "src/content/posts/mem0-architecture.md",
       "assetDir": "public/images/posts/mem0-architecture",
       "assets": [
-        "ch01-architecture-overview.png",
-        "ch01-runtime-map.png"
+        "ch01-architecture-overview.webp",
+        "ch01-runtime-map.webp"
+      ]
+    },
+    "orca-coordinator-incremental-context-and-control-plane": {
+      "sourceFile": "03-codebases/orca/02-多任务协调Agent的增量上下文与确定性控制面.md",
+      "postFile": "src/content/posts/orca-coordinator-incremental-context-and-control-plane.md",
+      "assetDir": "public/images/posts/orca-coordinator-incremental-context-and-control-plane",
+      "assets": [
+        "02-coordinator-control-plane-arch.webp"
+      ]
+    },
+    "orca-local-first-im-connector-architecture": {
+      "sourceFile": "03-codebases/orca/01-Local-First-IM连接器架构与防注入机制.md",
+      "postFile": "src/content/posts/orca-local-first-im-connector-architecture.md",
+      "assetDir": "public/images/posts/orca-local-first-im-connector-architecture",
+      "assets": [
+        "01-local-first-im-connector-arch.webp"
       ]
     }
   }

@@ -1,14 +1,14 @@
 ---
 title: "HNSW 图索引：多层近邻图如何把全量扫描变成低延迟 ANN"
 pubDatetime: 2026-04-27T00:00:00+08:00
+modDatetime: 2026-04-27T00:00:00+08:00
 description: "系统拆解 HNSW 多层近邻图索引如何通过贪心路由、候选队列与 M/efConstruction/efSearch 参数把向量全量扫描转化为低延迟近似最近邻检索。"
 tags:
-  - "向量数据库"
+  - "vector-search"
   - "索引"
   - "HNSW"
   - "ANN"
   - "近邻图"
-  - "源码与架构"
 ---
 
 > **定位**：本章分析 HNSW 如何用多层近邻图、贪心路由和候选队列实现低延迟近似向量检索。

@@ -1,13 +1,13 @@
 ---
 title: "Mem0 为什么不是普通 RAG：整体架构、记忆分层与核心对象"
 pubDatetime: 2026-04-26T00:00:00+08:00
+modDatetime: 2026-04-26T00:00:00+08:00
 description: "解析 Mem0 开源内核如何将 Agent 长期记忆拆分为主记忆集合、实体索引与 SQLite 会话账本三层运行时状态，以及 Memory 编排器的核心架构。"
 tags:
-  - "Mem0"
-  - "AI Agent"
-  - "Memory"
-  - "源码解读"
-  - "源码与架构"
+  - "mem0"
+  - "agent"
+  - "memory"
+  - "source-code"
 ---
 
 > **定位**：本章先不急着追单个函数，而是先回答一个更大的问题：Mem0 到底把“长期记忆”拆成了哪些真正可运行的部件。
@@ -27,7 +27,7 @@ tags:
 换句话说，第 1 篇真正要回答的问题不是“Mem0 支持哪些后端”，而是：**它为什么需要同时维护主记忆、实体索引和会话账本，才能把 Agent Memory 做成一个稳定子系统。**
 先看下面这张总图，重点抓三层状态：主记忆、实体索引和 SQLite 账本分别解决的不是同一个问题。
 
-![Mem0 整体架构总图](/images/posts/mem0-architecture/ch01-architecture-overview.png)
+![Mem0 整体架构总图](/images/posts/mem0-architecture/ch01-architecture-overview.webp)
 
 ## 源码分析
 
@@ -156,7 +156,7 @@ def entity_store(self):
 
 如果把 `Memory` 的运行时对象关系单独抽出来，会更容易看清 `entity_store` 和 `SQLiteManager` 为什么不是边角料，而是主链路旁边两条正式支路。
 
-![Memory 运行时关系图](/images/posts/mem0-architecture/ch01-runtime-map.png)
+![Memory 运行时关系图](/images/posts/mem0-architecture/ch01-runtime-map.webp)
 
 ## `SQLiteManager` 让记忆具备时间与过程
 
