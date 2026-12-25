@@ -1,20 +1,35 @@
 @plugin "@tailwindcss/typography";
 
 @layer base {
-  /* ===== Override default Tailwind Typography styles ===== */
+  /* ===== Claude Editorial Typography Overrides ===== */
   .app-prose {
-    @apply prose;
+    @apply prose max-w-none text-[16.5px] leading-[1.82];
 
     h1,
     h2,
     h3,
-    h4,
-    th {
-      @apply text-foreground mb-3;
+    h4 {
+      @apply text-foreground font-serif font-medium tracking-[-0.015em];
+    }
+
+    & > h1:first-child {
+      display: none;
+    }
+
+    h1 {
+      @apply mt-10 mb-4 text-3xl leading-snug;
+    }
+
+    h2 {
+      @apply border-border/70 mt-11 mb-4 border-b pb-2 text-2xl leading-snug;
     }
 
     h3 {
-      @apply italic;
+      @apply mt-8 mb-3 text-xl leading-snug not-italic;
+    }
+
+    h4 {
+      @apply mt-6 mb-2 text-lg leading-snug;
     }
 
     p,
@@ -23,12 +38,26 @@
     ul,
     figcaption,
     table,
-    code {
+    th,
+    td {
       @apply text-foreground;
     }
 
+    p {
+      @apply my-4.5;
+    }
+
+    strong {
+      @apply font-semibold;
+    }
+
     a {
-      @apply text-foreground hover:text-accent wrap-break-word decoration-dashed underline-offset-4 focus-visible:no-underline;
+      @apply text-foreground decoration-accent/40 hover:text-accent hover:decoration-accent wrap-break-word underline underline-offset-4 transition-colors focus-visible:no-underline;
+    }
+
+    ul,
+    ol {
+      @apply my-4 space-y-1.5;
     }
 
     ul {
@@ -36,37 +65,43 @@
     }
 
     li {
-      @apply marker:text-accent;
+      @apply marker:text-accent/80 leading-[1.78];
     }
 
     hr {
-      @apply border-border;
+      @apply border-border my-10;
     }
 
     img {
-      @apply border-border mx-auto border;
+      @apply border-border mx-auto my-6 rounded-xl border shadow-2xs;
     }
 
     img[role="button"] {
-      @apply cursor-zoom-in;
+      @apply cursor-zoom-in transition-transform duration-200 hover:scale-[1.005];
 
       &:focus-visible {
-        @apply outline-2 outline-offset-2 outline-dashed;
+        @apply outline-accent outline-2 outline-offset-2;
       }
     }
 
     figcaption {
-      @apply opacity-75;
+      @apply text-muted-foreground mt-2 text-center text-sm;
     }
 
     table {
+      @apply w-full border-collapse text-sm leading-relaxed;
+
+      thead {
+        @apply bg-surface;
+      }
+
       th,
       td {
-        @apply border-border border p-2;
+        @apply border-border border px-3.5 py-2.5;
       }
 
       th {
-        @apply py-1.5;
+        @apply font-medium;
       }
 
       th[align="center"],
@@ -86,61 +121,91 @@
     }
 
     .table-wrapper {
-      @apply outline-accent my-7 overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dashed;
+      @apply border-border my-7 overflow-x-auto rounded-xl border focus-visible:outline-2 focus-visible:-outline-offset-2;
 
       table {
-        @apply my-0;
+        @apply my-0 border-none;
+      }
+
+      tr:first-child th,
+      tr:first-child td {
+        @apply border-t-0;
+      }
+
+      tr:last-child td {
+        @apply border-b-0;
+      }
+
+      th:first-child,
+      td:first-child {
+        @apply border-s-0;
+      }
+
+      th:last-child,
+      td:last-child {
+        @apply border-e-0;
       }
     }
 
     code {
-      @apply bg-muted/75 text-foreground rounded p-1 wrap-break-word before:content-none after:content-none;
+      @apply bg-surface border-border/80 text-foreground rounded-md border px-1.5 py-0.5 font-mono text-[0.86em] font-normal wrap-break-word before:content-none after:content-none;
     }
 
     .astro-code code {
-      @apply flex-[1_0_100%] bg-inherit p-0;
+      @apply flex-[1_0_100%] border-none bg-inherit p-0 font-mono text-[0.865em] leading-[1.68];
     }
 
     blockquote {
-      @apply border-s-accent/80 wrap-break-word opacity-80;
+      @apply border-s-accent bg-surface/70 text-foreground/85 my-6 rounded-e-xl border-s-[3px] px-5 py-3.5 not-italic wrap-break-word;
+    }
+
+    blockquote p:first-of-type {
+      @apply mt-0;
+    }
+
+    blockquote p:last-of-type {
+      @apply mb-0;
+    }
+
+    blockquote p::before,
+    blockquote p::after {
+      content: none;
     }
 
     details:not(.callout) {
-      @apply text-foreground inline-block cursor-pointer select-none [&_p]:hidden [&_ul]:my-0!;
+      @apply border-border bg-surface/60 text-foreground my-4 rounded-xl border px-4 py-3 select-none;
     }
 
     summary {
-      @apply focus-visible:outline-accent focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dashed;
+      @apply cursor-pointer font-medium focus-visible:outline-accent focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-offset-2;
     }
 
-    pre {
-      @apply focus-visible:outline-accent focus-visible:border-transparent focus-visible:outline-2 focus-visible:outline-dashed;
+    pre.astro-code {
+      @apply my-6 rounded-xl px-4 py-4 focus-visible:outline-accent focus-visible:outline-2;
     }
   }
 
   /* ===== Code Blocks & Syntax Highlighting ===== */
   .astro-code {
-    @apply outline-border flex border bg-(--shiki-light-bg) text-(--shiki-light) [&_span]:text-(--shiki-light);
+    @apply border-border flex border bg-(--shiki-light-bg) text-(--shiki-light) [&_span]:text-(--shiki-light);
   }
 
   html[data-theme="dark"] .astro-code {
     @apply bg-(--shiki-dark-bg) text-(--shiki-dark) [&_span]:text-(--shiki-dark);
   }
 
-  /* Styles for Shiki transformers */
-  /* https://shiki.style/packages/transformers */
   .astro-code {
     .line.diff.add {
-      @apply relative inline-block w-full bg-green-400/20 before:absolute before:-left-3 before:text-green-500 before:content-['+'];
+      @apply relative inline-block w-full bg-emerald-500/15 before:absolute before:-left-3 before:text-emerald-600 before:content-['+'];
     }
     .line.diff.remove {
-      @apply relative inline-block w-full bg-red-500/20 before:absolute before:-left-3 before:text-red-500 before:content-['-'];
+      @apply relative inline-block w-full bg-rose-500/15 before:absolute before:-left-3 before:text-rose-500 before:content-['-'];
     }
     .line.highlighted {
-      @apply inline-block w-full bg-slate-400/20;
+      @apply bg-accent-soft inline-block w-full;
     }
     .highlighted-word {
-      @apply border-border rounded-sm border px-0.5 py-px;
+      @apply border-border bg-surface rounded-sm border px-1 py-px;
     }
   }
 }

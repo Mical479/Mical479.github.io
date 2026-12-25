@@ -117,26 +117,46 @@ const ogImage = ogImageUrl
     class:list={["app-layout", { "mt-8": !config.features.showBackButton }]}
     data-pagefind-body
   >
-    <h1
-      style={{ viewTransitionName: toTransitionName(post.id) }}
-      class="text-accent inline-block text-2xl font-bold sm:text-3xl"
-    >
-      {title}
-    </h1>
+    <header class="border-border/80 border-b pb-6">
+      <div class="mb-3 flex flex-wrap items-center gap-2.5">
+        <Datetime {pubDatetime} {modDatetime} {timezone} size="lg" />
+        <span
+          aria-hidden="true"
+          class:list={[
+            "text-muted-foreground max-sm:hidden",
+            { hidden: !config.features.editPost?.enabled || hideEditPost },
+          ]}
+        >
+          ·
+        </span>
+        <EditPost {hideEditPost} {post} class="max-sm:hidden" />
+      </div>
 
-    <div class="my-2 flex items-center gap-2">
-      <Datetime {pubDatetime} {modDatetime} {timezone} size="lg" />
-      <span
-        aria-hidden="true"
-        class:list={[
-          "text-muted-foreground max-sm:hidden",
-          { hidden: !config.features.editPost?.enabled || hideEditPost },
-        ]}
+      <h1
+        style={{ viewTransitionName: toTransitionName(post.id) }}
+        class="text-foreground font-serif text-3xl leading-[1.28] font-medium tracking-[-0.02em] sm:text-[2.15rem]"
       >
-        |
-      </span>
-      <EditPost {hideEditPost} {post} class="max-sm:hidden" />
-    </div>
+        {title}
+      </h1>
+
+      {
+        description && (
+          <p class="text-muted-foreground mt-3.5 text-[15.5px] leading-relaxed">
+            {description}
+          </p>
+        )
+      }
+
+      {
+        tags.length > 0 && (
+          <ul class="mt-4 flex flex-wrap gap-2">
+            {tags.map(tag => (
+              <Tag tag={slugifyStr(tag)} tagName={tag} size="sm" />
+            ))}
+          </ul>
+        )
+      }
+    </header>
 
     <div class="post-body mt-8">
       <PostToc headings={tocHeadings} />
@@ -152,7 +172,7 @@ const ogImage = ogImageUrl
       </article>
     </div>
 
-    <hr class="my-8 border-dashed" />
+    <hr class="border-border my-10" />
 
     <BackToTopButton headings={tocHeadings} />
 
@@ -175,7 +195,7 @@ const ogImage = ogImageUrl
       <PostEnd {post} />
     </div>
 
-    <hr class="my-8 border-dashed" />
+    <hr class="border-border my-10" />
 
     <AdjacentPostNav {prevPost} {nextPost} />
   </main>
@@ -237,9 +257,10 @@ const ogImage = ogImageUrl
 
   function attachCopyButtons() {
     const copyButtonLabel = "Copy";
-    const codeBlocks = Array.from(document.querySelectorAll("pre"));
+    const codeBlocks = Array.from(document.querySelectorAll("pre.astro-code"));
 
     for (const codeBlock of codeBlocks) {
+      if (codeBlock.querySelector(".copy-code")) continue;
       const wrapper = document.createElement("div");
       wrapper.style.position = "relative";
 
@@ -249,10 +270,10 @@ const ogImage = ogImageUrl
 
       const topClass = hasFileNameOffset
         ? "top-(--file-name-offset)"
-        : "-top-3";
+        : "top-2.5";
 
       const copyButton = document.createElement("button");
-      copyButton.className = `copy-code absolute end-3 ${topClass} rounded bg-muted border border-muted px-2 py-1 text-xs leading-4 text-foreground font-medium`;
+      copyButton.className = `copy-code absolute end-2.5 ${topClass} rounded-lg bg-surface/90 border border-border px-2.5 py-1 text-[11.5px] leading-4 text-muted-foreground hover:text-accent hover:border-accent/50 font-sans font-medium transition-colors`;
       copyButton.innerHTML = copyButtonLabel;
       codeBlock.setAttribute("tabindex", "0");
       codeBlock.appendChild(copyButton);

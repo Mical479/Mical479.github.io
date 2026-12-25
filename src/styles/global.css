@@ -7,15 +7,23 @@
 
 @layer base {
   * {
-    @apply border-border outline-accent/75;
-    scrollbar-width: auto;
-    scrollbar-color: var(--color-muted) transparent;
+    @apply border-border outline-accent/60;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
   }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
   a,
   button,
   #main-content {
-    @apply outline-accent outline-offset-1 focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-dashed;
+    @apply outline-accent/60 outline-offset-2 focus-visible:no-underline focus-visible:outline-2;
   }
+
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
@@ -23,17 +31,113 @@
 }
 
 @utility max-w-app {
-  @apply max-w-3xl;
+  @apply max-w-[48rem];
 }
 
 @utility app-layout {
-  @apply max-w-app mx-auto w-full px-4;
+  @apply max-w-app mx-auto w-full px-5 sm:px-6;
 }
 
 @utility active-nav {
-  @apply underline decoration-wavy decoration-2 underline-offset-8;
+  @apply text-foreground relative font-medium after:bg-accent after:absolute after:inset-x-2 after:-bottom-1 after:h-[1.5px] after:rounded-full after:content-[''];
 }
 
 :target {
-  scroll-margin-block: 1rem;
+  scroll-margin-block: 5.5rem;
+}
+
+/* ===== Native Mermaid Diagram Container (Claude Editorial Palette) ===== */
+.mermaid-diagram {
+  @apply border-border bg-surface my-8 overflow-hidden rounded-2xl border shadow-2xs;
+}
+
+.mermaid-toolbar {
+  @apply border-border bg-surface text-muted-foreground flex items-center justify-between gap-3 border-b px-4 py-2 text-xs;
+}
+
+.mermaid-label {
+  @apply font-mono text-[11.5px] tracking-wide opacity-85;
+}
+
+.mermaid-actions {
+  @apply flex items-center gap-1.5;
+}
+
+.mermaid-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: var(--background);
+  color: var(--muted-foreground);
+  border: 1px solid var(--border);
+  @apply hover:border-accent/60 hover:text-accent rounded-lg px-2.5 py-1 font-sans text-[11.5px] leading-none font-medium transition-colors;
+}
+
+.mermaid-canvas {
+  @apply bg-background flex min-h-24 cursor-zoom-in items-center justify-center overflow-x-auto px-4 py-6;
+}
+
+.mermaid-canvas svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.mermaid-loading {
+  @apply text-muted-foreground text-xs;
+}
+
+.mermaid-error {
+  @apply text-accent bg-accent-soft w-full rounded-xl px-4 py-3 text-sm;
+}
+
+.mermaid-source {
+  @apply border-border bg-surface text-muted-foreground m-0 overflow-x-auto border-t px-4 py-3 font-mono text-xs leading-relaxed;
+}
+
+.mermaid-source code {
+  @apply bg-transparent p-0 font-mono text-inherit;
+}
+
+/* Fullscreen Zoom Lightbox for Mermaid */
+.mermaid-modal {
+  @apply bg-background/95 fixed inset-0 z-50 flex flex-col backdrop-blur-md;
+}
+
+.mermaid-modal-bar {
+  @apply border-border bg-surface/90 flex items-center justify-between gap-4 border-b px-5 py-3;
+}
+
+.mermaid-modal-title {
+  @apply text-foreground font-mono text-xs font-medium;
+}
+
+.mermaid-modal-controls {
+  @apply flex items-center gap-2;
+}
+
+.mermaid-modal-stage {
+  @apply flex flex-1 items-center justify-center overflow-auto p-6;
+}
+
+.mermaid-modal-canvas {
+  transform-origin: center center;
+  transition: transform 0.14s ease;
+}
+
+/* Harmonize Obsidian Callouts to Claude warm surface */
+.callout {
+  background-color: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-inline-start: 3px solid var(--accent) !important;
+  border-radius: 0.875rem !important;
+  padding: 0.9rem 1.15rem !important;
+  margin-block: 1.5rem !important;
+}
+
+.callout-title {
+  color: var(--foreground) !important;
+  font-weight: 600 !important;
+}
+
+.callout-title-icon svg {
+  color: var(--accent) !important;
 }

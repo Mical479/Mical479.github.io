@@ -42,7 +42,15 @@ const rssHref = getAssetPath("rss.xml");
     <link rel="canonical" href={canonicalURL} />
     <meta name="generator" content={Astro.generator} />
 
-    <!-- Font -->
+    <!-- Fonts (Claude Editorial: Newsreader Serif + Inter Sans + Google Sans Code) -->
+    <Font
+      cssVariable="--font-newsreader"
+      preload={[{ subset: "latin", weight: 500, style: "normal" }]}
+    />
+    <Font
+      cssVariable="--font-inter"
+      preload={[{ subset: "latin", weight: 400, style: "normal" }]}
+    />
     <Font
       cssVariable="--font-google-sans-code"
       preload={[{ subset: "latin", weight: 400, style: "normal" }]}

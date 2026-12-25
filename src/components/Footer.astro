@@ -18,12 +18,12 @@ const currentYear = new Date().getFullYear();
   {...attrs}
 >
   <div
-    class="border-border flex flex-col items-center justify-between border-t py-6 sm:flex-row-reverse sm:py-4"
+    class="border-border text-muted-foreground flex flex-col items-center justify-between gap-3 border-t py-7 text-xs sm:flex-row-reverse sm:py-6"
   >
     <Socials />
-    <div class="my-2 flex flex-col items-center whitespace-nowrap sm:flex-row">
+    <div class="flex flex-col items-center whitespace-nowrap sm:flex-row">
       <span>{t.footer.copyright} &#169; {currentYear}</span>
-      <span class="hidden sm:inline">&nbsp;|&nbsp;</span>
+      <span class="hidden sm:inline">&nbsp;·&nbsp;</span>
       <span>{t.footer.allRightsReserved}</span>
     </div>
   </div>

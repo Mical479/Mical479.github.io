@@ -1,34 +1,54 @@
-/* Register design tokens for Tailwind v4 */
+/* Register Claude-inspired editorial design tokens for Tailwind v4 */
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
   --color-foreground: var(--foreground);
   --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
   --color-accent-foreground: var(--accent-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
-  --font-app: var(--font-google-sans-code);
+
+  --font-app:
+    var(--font-inter), "PingFang SC", "Hiragino Sans GB", "Noto Sans SC",
+    "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-serif:
+    var(--font-newsreader), "Noto Serif SC", "Songti SC", "Source Han Serif SC",
+    Georgia, serif;
+  --font-mono:
+    var(--font-google-sans-code), ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
 }
 
-/* Light theme values */
+/* Light theme — Claude warm alabaster paper + terracotta clay */
 :root,
 [data-theme="light"] {
-  --background: #fdfdfd;
-  --foreground: #282728;
-  --accent: #006cac;
+  color-scheme: light;
+  --background: #faf9f5;
+  --surface: #f3f1ea;
+  --surface-hover: #ece9df;
+  --foreground: #191918;
+  --accent: #c96442;
+  --accent-soft: rgba(201, 100, 66, 0.1);
   --accent-foreground: #ffffff;
-  --muted: #e6e6e6;
-  --muted-foreground: #6b7280;
-  --border: #ece9e9;
+  --muted: #ece9df;
+  --muted-foreground: #66635b;
+  --border: #e6e3d9;
 }
 
-/* Dark theme values */
+/* Dark theme — Claude warm obsidian charcoal + muted clay */
 [data-theme="dark"] {
-  --background: #212737;
-  --foreground: #eaedf3;
-  --accent: #ff6b01;
-  --accent-foreground: #ffffff;
-  --muted: #343f60;
-  --muted-foreground: #afb9ca;
-  --border: #ab4b08;
+  color-scheme: dark;
+  --background: #1a1918;
+  --surface: #242320;
+  --surface-hover: #2c2b27;
+  --foreground: #eceae4;
+  --accent: #d97757;
+  --accent-soft: rgba(217, 119, 87, 0.14);
+  --accent-foreground: #1a1918;
+  --muted: #2c2b27;
+  --muted-foreground: #9e9b91;
+  --border: #32302b;
 }
