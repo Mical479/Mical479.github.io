@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — ReviewPulse</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #ffffff;
+      --fg: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --card: #f9fafb;
+      --accent: #0f172a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0f19;
+        --fg: #f3f4f6;
+        --muted: #9ca3af;
+        --border: #1f2937;
+        --card: #111827;
+        --accent: #f9fafb;
+      }
+    }
+    body {
+      margin: 0;
+      padding: 40px 20px 64px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.65;
+    }
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      line-height: 1.25;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 28px;
+    }
+    .summary {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 28px;
+    }
+    h2 {
+      margin: 28px 0 10px;
+      font-size: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    ul {
+      padding-left: 20px;
+    }
+    li {
+      margin-bottom: 8px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--card);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+    .disclaimer {
+      margin-top: 36px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Privacy Policy — ReviewPulse</h1>
+    <p class="meta">
+      <strong>Product:</strong> ReviewPulse: Reviews Exporter &amp; AI Pain-Point Analyzer for Amazon (Chrome Extension &amp; Companion API)<br />
+      <strong>Effective Date:</strong> December 26, 2026 &nbsp;·&nbsp; <strong>Developer:</strong> Mical479
+    </p>
+
+    <section class="summary">
+      <strong>Privacy-First Summary:</strong> ReviewPulse runs review extraction locally in your browser. We do not sell your personal data, we do not track your browsing history, and we do not collect your Amazon credentials or session cookies.
+    </section>
+
+    <h2>1. Data That Stays Local on Your Device</h2>
+    <ul>
+      <li><strong>Local Review Extraction:</strong> When you start an extraction on an Amazon product page, review pages are fetched directly from your own browser session without third-party scraping proxies.</li>
+      <li><strong>Local Storage:</strong> Collected review records (ratings, titles, bodies, dates, variants, verified badges, helpful votes, image URLs), extraction progress, and pause/resume checkpoints are stored locally in <code>chrome.storage.local</code>.</li>
+      <li><strong>Local File Generation:</strong> CSV and Excel (<code>.xlsx</code>) export files are generated locally inside your browser and saved directly to your device via Chrome Downloads.</li>
+      <li><strong>Cross-Device License Sync:</strong> If you activate a paid license key, your license record may be stored in <code>chrome.storage.sync</code> (with local fallback) so your Pro entitlement stays available across your signed-in Chrome browsers.</li>
+      <li>Unless you explicitly click <strong>"Generate AI Pain-Point Report"</strong>, extracted review content never leaves your computer.</li>
+    </ul>
+
+    <h2>2. Data Sent to Our API Proxy (Only When You Trigger It)</h2>
+    <ul>
+      <li><strong>AI Pain-Point Analysis (User-Initiated):</strong> When you click <strong>"Generate AI Pain-Point Report"</strong>, the extension sends up to 300 extracted review texts (rating, title, body, variant, verified status, helpful count, date, ASIN, and marketplace) along with an anonymous random installation ID (and your license key, if activated) over HTTPS to our Cloud Run API proxy.</li>
+      <li><strong>Google Gemini API Processing:</strong> Our proxy forwards the review text payload to the Google Gemini API with server-side storage disabled (<code>store: false</code>) solely to return your structured pain-point JSON report. We do not permanently store your submitted reviews or generated reports on our servers.</li>
+      <li><strong>License Activation &amp; Validation:</strong> When you activate or validate a license key, our proxy checks the key with <strong>Creem.io</strong> (our Merchant of Record and licensing provider). We store only a one-way cryptographic SHA-256 hash of your license key or anonymous installation ID alongside a monthly numeric AI report counter to enforce fair-use monthly quotas (e.g., 1 free report, 60/month Pro Monthly, 100/month Pro Yearly, or 25/month Lifetime fair-use cap).</li>
+      <li><strong>Payments:</strong> Payment methods and billing details are processed exclusively by Creem.io and never touch ReviewPulse servers or the extension.</li>
+    </ul>
+
+    <h2>3. Security &amp; Abuse Prevention</h2>
+    <ul>
+      <li>All communication between the Chrome extension, our Cloud Run API, Creem.io, and Google Gemini uses HTTPS/TLS encryption in transit.</li>
+      <li>Our API proxy applies temporary in-memory IP rate limiting and hashed monthly network counters solely to prevent automated abuse of free-tier AI quotas.</li>
+      <li>The extension contains zero third-party advertising SDKs, zero analytics trackers, and zero remotely hosted executable code.</li>
+    </ul>
+
+    <h2>4. Third-Party Services</h2>
+    <ul>
+      <li><strong>Google Gemini API (Google LLC):</strong> Processes user-submitted product review text on demand to generate structured pain-point summaries.</li>
+      <li><strong>Creem.io:</strong> Processes checkout, taxes, invoices, and software license activation/validation.</li>
+    </ul>
+
+    <h2>5. Data Retention &amp; Your Controls</h2>
+    <ul>
+      <li><strong>Delete Local Data Anytime:</strong> Click <strong>Reset</strong> inside the ReviewPulse popup or uninstall the extension to immediately clear locally stored reviews, cached reports, and license tokens.</li>
+      <li><strong>Minimal Server Counters:</strong> Only anonymous one-way hashed quota counters (<code>sha256</code> hash + <code>YYYY-MM</code> integer count) are kept for monthly quota enforcement. No personal browsing history is stored.</li>
+    </ul>
+
+    <h2>6. Contact</h2>
+    <p>
+      For privacy questions or data deletion requests, contact:
+      <a href="mailto:33714785+Mical479@users.noreply.github.com">33714785+Mical479@users.noreply.github.com</a>
+      or open an inquiry via our support channel listed on the Chrome Web Store page.
+    </p>
+
+    <p class="disclaimer">
+      <strong>Non-Affiliation Notice:</strong> ReviewPulse is an independent productivity tool and is not affiliated with, endorsed by, or sponsored by Amazon.com, Inc.
+    </p>
+  </main>
+</body>
+</html>

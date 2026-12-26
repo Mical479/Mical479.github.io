@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — ScanSheet</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #ffffff;
+      --fg: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --card: #f9fafb;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0f19;
+        --fg: #f3f4f6;
+        --muted: #9ca3af;
+        --border: #1f2937;
+        --card: #111827;
+      }
+    }
+    body {
+      margin: 0;
+      padding: 40px 20px 64px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.65;
+    }
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      line-height: 1.25;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 28px;
+    }
+    .summary {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 28px;
+    }
+    h2 {
+      margin: 28px 0 10px;
+      font-size: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    ul {
+      padding-left: 20px;
+    }
+    li {
+      margin-bottom: 8px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--card);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+    .footer {
+      margin-top: 36px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Privacy Policy — ScanSheet</h1>
+    <p class="meta">
+      <strong>Product:</strong> ScanSheet: Barcode CSV &amp; Excel (iPhone, iPad, Mac)<br />
+      <strong>Bundle Identifier:</strong> <code>com.mical479.scansheet</code> &nbsp;·&nbsp;
+      <strong>Effective Date:</strong> December 26, 2026 &nbsp;·&nbsp;
+      <strong>Developer:</strong> Mical479
+    </p>
+
+    <section class="summary">
+      <strong>Data Not Collected (100% Offline-First):</strong> ScanSheet v1.0 does not collect, track, transmit, or sell your personal data or inventory records. All barcode scanning, stocktake lists, Master SKU imports, packing-slip CSV reconciliations, and CSV/Excel exports run 100% locally on your Apple device (and optionally sync via your private iCloud database).
+    </section>
+
+    <h2>1. Information We Collect</h2>
+    <p><strong>None.</strong> ScanSheet v1.0 operates without user accounts, external developer servers, advertising SDKs, crash-tracking beacons, or third-party analytics SDKs.</p>
+
+    <h2>2. Local Storage &amp; Private iCloud Sync</h2>
+    <ul>
+      <li><strong>On-Device Storage:</strong> Your inventory sessions, scanned barcodes, quantities, notes, custom fields, Master SKU catalogs, and imported packing-slip CSV rows are stored locally on your device using Apple SwiftData.</li>
+      <li><strong>Private iCloud Sync:</strong> If iCloud is enabled on your Apple device, ScanSheet syncs your inventory records across your own iPhone, iPad, and Mac using Apple's private CloudKit database tied to your Apple Account. The developer cannot view, access, or recover your private iCloud data.</li>
+    </ul>
+
+    <h2>3. Device Permissions</h2>
+    <ul>
+      <li><strong>Camera:</strong> Used solely on-device via Apple AVFoundation and Vision frameworks to detect product barcodes (UPC, EAN, Code 128, QR, DataMatrix) in real time. Camera frames are processed strictly in memory and are never uploaded or saved externally.</li>
+      <li><strong>User-Selected Files:</strong> Used only when you explicitly import a local Master SKU or packing-slip CSV file, or export your stocktake as a UTF-8 BOM CSV or native Excel (<code>.xlsx</code>) file.</li>
+    </ul>
+
+    <h2>4. In-App Purchases &amp; Billing</h2>
+    <p>
+      Optional ScanSheet Pro subscriptions and lifetime unlocks are processed exclusively by Apple through the App Store (StoreKit). We never see or store your payment card or billing information. Subscription management and cancellation are handled directly in your Apple Account Settings.
+    </p>
+
+    <h2>5. Data Deletion</h2>
+    <p>
+      Because all data resides solely on your devices and your private iCloud container, you have full control at all times. You can delete individual sessions or items inside ScanSheet, uninstall the app, or manage/delete its iCloud data in Apple Settings &rarr; Apple Account &rarr; iCloud.
+    </p>
+
+    <h2>6. Changes &amp; Contact</h2>
+    <p>
+      If future versions introduce optional cloud features, they will remain strictly opt-in with explicit in-app disclosure before any data leaves your device, and this policy will be updated prior to release.
+    </p>
+    <p>
+      For privacy inquiries or support, contact:
+      <a href="mailto:33714785+Mical479@users.noreply.github.com">33714785+Mical479@users.noreply.github.com</a>.
+    </p>
+
+    <p class="footer">
+      &copy; 2026 Mical479. ScanSheet: Barcode CSV &amp; Excel.
+    </p>
+  </main>
+</body>
+</html>
